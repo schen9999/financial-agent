@@ -1,10 +1,11 @@
+import time
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from agent.core import run_research_checked
 from agent.react_agent import answer_question
 from agent.tools.stock import get_stock_data, get_price_history
 from celery.result import AsyncResult
-from celery_worker import celery_app, research_task
+from celery_worker import STALLED_AFTER_S, celery_app, research_task
 from database import save_brief, get_briefs_by_ticker, get_recent_briefs, init_db
 import uvicorn
 
@@ -130,7 +131,9 @@ def research_stock_async(request: ResearchRequest):
 def get_research_status(job_id: str):
     """
     Polls the status of an async research job.
-    Returns status: queued | processing | complete | error
+    Returns status: queued | processing | stalled | complete | error
+    stalled: no result long after a retry was due. Not final: a worker that
+    comes back can still finish the job.
     """
     result = AsyncResult(job_id, app=celery_app)
 
@@ -139,7 +142,10 @@ def get_research_status(job_id: str):
         if state == "PENDING":
             return {"job_id": job_id, "status": "queued"}
         elif state in ("STARTED", "PROGRESS"):
-            return {"job_id": job_id, "status": "processing", "meta": result.info}
+            meta = result.info
+            started_at = meta.get("started_at") if isinstance(meta, dict) else None
+            stalled = started_at is not None and time.time() - started_at > STALLED_AFTER_S
+            return {"job_id": job_id, "status": "stalled" if stalled else "processing", "meta": meta}
         elif state == "SUCCESS":
             return {"job_id": job_id, "status": "complete", "result": result.result}
         else:

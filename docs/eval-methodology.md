@@ -3108,10 +3108,14 @@ fixes, mechanisms recorded for the held-out check):
   50-claim dev set, checked by normalized claim text and
   source-context sha256 (4 recurring-text claims excluded at draw
   time). v2's rules were frozen before this sample existed.
-- **Labeling method, stated verbatim**: "The held-out sample was
-  labeled blind by the author against the retrieved context and
-  pre-written sections only, with no model consultation, using the
-  rubric in this document."
+- **Labeling method (corrected 2026-12-28)**: the author recorded the
+  labels without seeing the judge's verdicts. A Claude chat model was
+  shown the claims with their context and suggested a label and a reason
+  for each. This section earlier said there was "no model consultation";
+  that was wrong. The judge is also a Claude model, so agreement between
+  the two is not independent evidence, and the kappa, precision and
+  recall below should not be read as measured against an independent
+  human baseline.
 - **Analysis**: `eval/agreement.py --labeled holdout_sample.csv --key
   holdout_key.csv`, human labels as ground truth, Wilson 95% intervals.
 

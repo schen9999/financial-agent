@@ -1,0 +1,31 @@
+seed=1 trials=3 job=3s watch=150s restart_delay=0s lanes=1 set=[]
+
+[control]
+  submitted                 3
+  completed                 3
+  lost                      0  (0%, 95% Wilson 0.0% to 56.2%)
+  final status              complete=3
+  still "processing"        0
+  started more than once    0  (most starts for one job: 1)
+  finished more than once   0
+  two runs at the same time 0
+
+[whole]
+  submitted                 3
+  completed                 0
+  lost                      3  (100%, 95% Wilson 43.8% to 100.0%)
+  final status              processing=3
+  still "processing"        3
+  started more than once    0  (most starts for one job: 1)
+  finished more than once   0
+  two runs at the same time 0
+
+[child]
+  submitted                 3
+  completed                 0
+  lost                      3  (100%, 95% Wilson 43.8% to 100.0%)
+  final status              error=3
+  still "processing"        0
+  started more than once    0  (most starts for one job: 1)
+  finished more than once   0
+  two runs at the same time 0

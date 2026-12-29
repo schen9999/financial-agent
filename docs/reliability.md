@@ -45,8 +45,8 @@ scales from 1 to 4 replicas on the depth of its Redis queue
 
 | Failure | Behaviour | Evidence |
 |---|---|---|
-| **Worker crash mid-task** | Kubernetes restarts the pod (startup, readiness and liveness probes run `celery inspect ping`). The task is not re-run: `task_acks_late` is not set, so the message was acknowledged when the worker took it **(library default, inferred)**, and with `task_track_started=True` its status keeps reading "processing" until the result record expires **(library default, inferred)**. Other queued tasks wait for the restarted worker. | `celery_worker.py`, `k8s/base/31-worker.yaml`; **not tested** |
-| **Worker pod stopped by SIGTERM** (KEDA scale-down, a rollout, a node drain) | The HPA removes at most one pod a minute, after 5 minutes at a lower desired count. The pod gets SIGTERM, and Celery's warm shutdown finishes the running task, then the pod exits; an idle worker exits at once. The kind and oke-provided overlays give the worker `terminationGracePeriodSeconds: 120` (base and the Kubernetes default: 30 s). 120 s covers the slowest hosted brief on record, 33.1 s (`pipeline_s` over 150 briefs in six runs: `4hsn2`, `vks4c`, `9jzmj`, `hm527`, `x2cx8`, `5jvhh`), plus a fresh pod's first-task agent import, up to 19.3 s (kind) — about 52 s. It also covers the GPU SLM route (about 31 s a brief). Tasks the pod had prefetched but not started go back to the queue. **Still lost:** a brief running longer than the grace. It is SIGKILLed and, acknowledged early, never re-runs; its status stays "processing". That is the CPU SLM route (`make oke-slm-app ENDPOINT=cpu`, up to 391 s a brief), and any brief that hangs: the Anthropic client sets no request timeout (below). | `make worker-shutdown-test` on kind, 2026-10-16 (`eval/runs/keda/kind-6-worker-shutdown.txt`). It uses a probe worker with the worker's image, Celery app and grace and its own queue, plus a sleep task, with no model call. At 120 s, a 45 s in-flight task SUCCEEDED after SIGTERM, the pod exited 39 s after SIGTERM, and the prefetched task returned to the queue. At a 10 s grace, the task was killed and stayed STARTED. **On OKE: applied 2026-10-16 ~20:46Z**, grace read back as 120 (runbook "KEDA", step 5); the probe test was not run there |
+| **Worker crash mid-task** | The job is retried (since 2026-12-28; the fix is in the code and has not been run on Kubernetes). The worker acknowledges a job after it finishes (`task_acks_late`), so a copy stays in Redis. If only the pool process dies, the job goes back to the queue at once. If the whole worker dies, another worker takes the job once it has been unacknowledged for 720 s (`VISIBILITY_TIMEOUT_S`); workers look about every 100 s, so a retry can take about 14 minutes to start. Meanwhile the status reads "processing", then "stalled" after 900 s. A job is stopped at 600 s and given up after 3 starts. Waiting jobs stay in the shared queue (`worker_prefetch_multiplier=1`). **Before the fix** the job was lost and its status stayed "processing", and up to four waiting jobs were held by the dead worker. | `crash_test/`, real SIGKILLs on local processes with a stand-in brief and short limits, 3 trials each: 3 of 3 lost before and 0 of 3 after, for the whole worker and for the pool process (`crash_test/results/`). **Not tested:** Kubernetes, node loss, the 600/720 s values |
+| **Worker pod stopped by SIGTERM** (KEDA scale-down, a rollout, a node drain) | The HPA removes at most one pod a minute, after 5 minutes at a lower desired count. The pod gets SIGTERM, and Celery's warm shutdown finishes the running task, then the pod exits; an idle worker exits at once. The kind and oke-provided overlays give the worker `terminationGracePeriodSeconds: 120` (base and the Kubernetes default: 30 s). 120 s covers the slowest hosted brief on record, 33.1 s (`pipeline_s` over 150 briefs in six runs: `4hsn2`, `vks4c`, `9jzmj`, `hm527`, `x2cx8`, `5jvhh`), plus a fresh pod's first-task agent import, up to 19.3 s (kind) — about 52 s. It also covers the GPU SLM route (about 31 s a brief). Waiting tasks stay in the queue. A brief running longer than the grace is SIGKILLed and retried later, like a crash (row above), so its model calls are paid for again. That is the CPU SLM route (`make oke-slm-app ENDPOINT=cpu`, up to 460 s a brief, run `5bdz5`), and any brief that hangs: the Anthropic client sets no request timeout (below). | `make worker-shutdown-test` on kind, 2026-10-16 (`eval/runs/keda/kind-6-worker-shutdown.txt`). It uses a probe worker with the worker's image, Celery app and grace and its own queue, plus a sleep task, with no model call. At 120 s, a 45 s in-flight task SUCCEEDED after SIGTERM, the pod exited 39 s after SIGTERM, and the prefetched task returned to the queue. At a 10 s grace, the task was killed and stayed STARTED. This run is from before late acknowledgement; the script has not been re-run since. **On OKE: applied 2026-10-16 ~20:46Z**, grace read back as 120 (runbook "KEDA", step 5); the probe test was not run there |
 | **Redis restart (no volume)** | The brief cache empties and refills from the next requests. Queued Celery tasks and stored results are lost; a status query for a lost job reads "queued", because Celery reports an unknown ID as PENDING **(library default, inferred)**. While Redis is down, cache reads and writes fail open — logged, the request falls through to the LLM — but enqueueing an async job fails, and the API returns 500 **(inferred: the call is not caught)**. | `cache.py` (fail-open in code), `api.py`; **not tested** |
 | **Postgres pod restart** | The data survives on its volume. The Deployment uses `Recreate`, so two Postgres pods never share the ReadWriteOnce volume. While it is down, `save_brief` raises and `/research` returns 500 after the brief was generated; the brief was already cached in Redis, so a retry within 24 h is served from the cache. The SQLAlchemy engine has no `pool_pre_ping`, so a stale pooled connection can fail the first request after a restart **(inferred)**. `/history` endpoints return 500 while it is down. | `database.py`, `k8s/base/21-postgres.yaml`; **not tested** |
 | **API pod restart** | One replica, one uvicorn process: requests in flight are lost, including a synchronous `/research` (about 26 s for a hosted brief). Startup, readiness and liveness probes on `/health` keep traffic off the pod until it answers; an init container waits for Postgres. Async jobs are unaffected (they live in Redis and the worker). | `k8s/base/30-api.yaml`; **not tested** |
@@ -56,23 +56,30 @@ scales from 1 to 4 replicas on the depth of its Redis queue
 | **Upstream 429: NewsAPI, SEC EDGAR, Pinecone** | NewsAPI and EDGAR errors return an error item (EDGAR requests time out at 15 s); the brief is written without that data, no retry. A failed RAG retrieval returns nothing and the two filing sections fall back to the raw data context. | `agent/tools/news.py`, `agent/tools/sec.py`, `agent/core.py`; **not tested** |
 | **Upstream 429: Anthropic** | Covered by the library's two retries (above). | **not tested** |
 
-**In-flight async briefs, since KEDA (2026-10-16).** KEDA added a new way
+**In-flight async briefs.** KEDA (2026-10-16) added a new way
 to stop a busy worker: scale-down. The worker's 120 s grace period covers
 it, and also rollouts and node drains, for any brief that finishes within
 120 s (tested on kind; applied on OKE 2026-10-16). It does not change
 anything that stops a worker without SIGTERM, or that loses the queue:
 
-- **A worker crash, an OOM kill or a lost node** still loses the running
-  brief, because the task was acknowledged early (row "Worker crash
-  mid-task").
+- **A worker crash, an OOM kill or a lost node**: the brief is retried
+  (row "Worker crash mid-task").
 - **A Redis restart** still loses every queued task and every stored
   result (row "Redis restart").
-- **A brief longer than the grace** (the CPU SLM route, or a hung call)
-  is SIGKILLed and lost.
+- **A brief longer than the grace** (the CPU SLM route) is SIGKILLed and
+  retried. One that hangs is stopped at 600 s and reads "error".
 
-Late acknowledgement with an idempotent `research_task` (next steps)
-would close the crash and long-brief cases. It would not close the Redis
-restart case, which needs a broker with persistence.
+Known limits of the retry:
+
+- A job can run more than once. One that finished is not run again, but
+  two live workers and a dropped Redis connection can still run the same
+  job twice.
+- The API and every worker must use the same `VISIBILITY_TIMEOUT_S`, and
+  it must be longer than `RESEARCH_TIME_LIMIT_S`, or a healthy job runs
+  twice. The app refuses to start otherwise.
+- Redis uses `allkeys-lru`, so under memory pressure it may evict the
+  queue **(inferred, not tested)**.
+- Surviving a Redis restart needs a broker with persistence.
 
 ## Part 2: the eval plane
 

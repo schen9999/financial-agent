@@ -95,9 +95,10 @@ Response `200`, one of:
 | `status` | Extra fields | Meaning |
 |---|---|---|
 | `queued` | none | Not started (Celery `PENDING`) |
-| `processing` | `meta`: `{"status": "Researching {ticker}..."}` | Running |
+| `processing` | `meta`: `{"status": "Researching {ticker}...", "attempt": int, "started_at": float}` | Running, or waiting for a retry after a worker crash |
+| `stalled` | same `meta` | No result 15 minutes after the last start. Not final: a worker can still finish it |
 | `complete` | `result`: `{"status": "complete", "ticker": str, "brief": str}` | Done |
-| `error` | `error`: str | The task failed, or its state could not be read |
+| `error` | `error`: str | The task failed, ran past 600 s or used up its 3 starts, or its state could not be read |
 
 ```bash
 curl -s http://localhost:30080/research/status/<job_id>

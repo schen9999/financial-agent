@@ -1,0 +1,12 @@
+Starting Redis, the API and a worker (the API imports torch, so allow up to a minute)...
+     0.0s  worker settings: task_acks_late=False, task_reject_on_worker_lost=None, broker_transport_options={}, worker_prefetch_multiplier=4, worker_deduplicate_successful_tasks=False, task_time_limit=None
+     0.1s  job submitted: 6f05a9b2-3e34-48ac-b8a7-c4a70e52609b
+     1.9s  job is running in worker child pid 7169
+     3.9s  status endpoint says: processing
+     3.9s  SIGKILL sent to pid [7148, 7169] (worker parent and child)
+     4.0s  message in Redis: none
+     7.4s  new worker started, pid 7210, ready
+     7.4s  status endpoint says: processing
+
+After 150.2s: status=processing, message in Redis=none, brief started 1x, finished 0x
+LOST: no copy of the job is left in Redis, so no worker can run it. Status is "processing"; that record expires in 86246s.

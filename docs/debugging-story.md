@@ -122,15 +122,20 @@ judge flagged all three. Neither layer is sufficient alone.
 - **Recorded, 2026-09-29**, when the numeric check's first backtest found
   it (`eval/numeric_check/upstream-findings.md`), together with the
   profit-margin defect.
-- **Deliberately not fixed yet.** Both defects live in the stock data the
+- **Deliberately not fixed at first.** Both defects live in the stock data the
   pipeline hands every generator, so a fix changes the eval's inputs and
   every committed run stops being comparable with the runs after it. The
   fix — carry `financialCurrency` into the dict and use it for revenue and
-  net income in the prompts and the numeric check — goes in after the
-  demo, as a dated change with new baselines on every arm.
-- **Until then** the numeric check runs at `warn` in the brief pipeline
-  (it appends a note), not `block`, and the published numeric results
-  state which errors are upstream.
+  net income in the prompts and the numeric check — was planned for after
+  the demo, as a dated change with new baselines on every arm.
+- **Fixed before the demo after all** (commit `19582b9`, image `f3043751`,
+  2026-10-06), because a faithful copy of a mislabelled figure passed both
+  eval layers. The change is the stock-data fix plus a currency-labelling
+  prompt rule, so their separate effects were not measured. Revenue and
+  net income figures written in dollars for foreign filers went from 22
+  (hosted) and 11 (GPU) to 0 and 0 (numbers-of-record, "Current").
+- The numeric check still runs at `warn` in the brief pipeline (it appends
+  a note), not `block`.
 
 ## Three shorter cases
 

@@ -1,0 +1,14 @@
+Starting Redis, the API and a worker (the API imports torch, so allow up to a minute)...
+     0.0s  worker settings: task_acks_late=False, task_reject_on_worker_lost=None, broker_transport_options={}, worker_prefetch_multiplier=4, worker_deduplicate_successful_tasks=False, task_time_limit=None
+     0.1s  job submitted: a3960748-118a-4ffa-a2ce-e52903ef0caa
+     0.9s  job is running in worker child pid 10743
+     2.9s  status endpoint says: processing
+     3.0s  SIGKILL sent to pid [10720, 10743] (worker parent and child)
+     3.0s  message in Redis: none
+     3.0s  jobs waiting behind it: ['unacked', 'unacked', 'unacked', 'unacked', 'queue', 'queue']
+     4.9s  new worker started, pid 10801, ready
+     4.9s  status endpoint says: processing
+
+After 150.1s: status=processing, message in Redis=none, brief started 1x, finished 0x
+Jobs that were waiting behind it: queued (message in Redis=unacked), queued (message in Redis=unacked), queued (message in Redis=unacked), queued (message in Redis=unacked), complete (message in Redis=none), complete (message in Redis=none)
+LOST: no copy of the job is left in Redis, so no worker can run it. Status is "processing"; that record expires in 86247s.
