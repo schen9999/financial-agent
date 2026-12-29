@@ -330,7 +330,7 @@ separate arms whose difference is small.
 - Harness on OCI CPU: API keys from OCI Vault, separate node pools (E6
   control plane, A2 workers with multi-arch images), and a NetworkPolicy
   limiting pod egress to the model endpoints and data sources.
-- App plane: a Kubernetes test of the worker-crash retry, a queue that
+- App plane: the worker-crash fix rolled out to OKE, a queue that
   survives a Redis restart, persisted async briefs, and a timeout on the Anthropic client.
 
 ## Sources

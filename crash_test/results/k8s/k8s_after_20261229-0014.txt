@@ -1,0 +1,36 @@
+kind, one node, real briefs, whole container killed. Code: after {"acks_late": true, "job_limit_s": 600, "visibility_timeout_s": 720}
+
+Trial 1: COST, Dec 29 00:14:27
+     0.4s  job submitted: c4fa5592-bb50-4fb0-b4b7-7dccb3446cf6
+    10.1s  status: processing. Message in Redis: unacked
+    10.5s  SIGKILL sent to the worker's main process (pid 279593 on the node)
+    13.0s  Kubernetes restarted the container: exit code 137, reason Error
+    18.1s  new worker ready. Message in Redis: unacked
+   804.4s  the job was started again (attempt 2)
+   867.0s  status: complete
+   867.0s  RECOVERED 857s after the kill. Brief: 6364 characters, attempts: 2
+
+Trial 2: HD, Dec 29 00:28:55
+     0.4s  job submitted: 825bf178-657d-4014-ba8d-21d9ec22bad1
+    10.3s  status: processing. Message in Redis: unacked
+    10.7s  SIGKILL sent to the worker's main process (pid 280798 on the node)
+    13.7s  Kubernetes restarted the container: exit code 137, reason Error
+    22.2s  new worker ready. Message in Redis: unacked
+   806.1s  the job was started again (attempt 2)
+   856.2s  status: complete
+   856.2s  RECOVERED 845s after the kill. Brief: 5292 characters, attempts: 2
+
+Trial 3: NKE, Dec 29 00:43:12
+     0.3s  job submitted: fced2805-cad8-4b06-b145-a156b232f9f9
+    10.1s  status: processing. Message in Redis: unacked
+    10.5s  SIGKILL sent to the worker's main process (pid 302016 on the node)
+    13.1s  Kubernetes restarted the container: exit code 137, reason Error
+    25.0s  new worker ready. Message in Redis: unacked
+   806.7s  the job was started again (attempt 2)
+   856.0s  status: complete
+   856.0s  RECOVERED 846s after the kill. Brief: 5895 characters, attempts: 2
+
+SUMMARY (after): 3 kills counted, 0 lost, 3 recovered. Recovery took 845 to 857 seconds
+{"trial": 1, "ticker": "COST", "job": "c4fa5592-bb50-4fb0-b4b7-7dccb3446cf6", "result": "recovered", "seconds_after_kill": 857, "exit_code": 137, "attempts": 2}
+{"trial": 2, "ticker": "HD", "job": "825bf178-657d-4014-ba8d-21d9ec22bad1", "result": "recovered", "seconds_after_kill": 845, "exit_code": 137, "attempts": 2}
+{"trial": 3, "ticker": "NKE", "job": "fced2805-cad8-4b06-b145-a156b232f9f9", "result": "recovered", "seconds_after_kill": 846, "exit_code": 137, "attempts": 2}
