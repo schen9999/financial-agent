@@ -1138,19 +1138,21 @@ object, the ScaledObject, and kind and oke-provided differ only in
 `maxReplicaCount`.
 
 **What the metric does not see.** It counts tasks no worker has taken
-yet. Each worker (`--concurrency=1`, Celery's default prefetch multiplier
-4) takes up to 4 messages off the list, so tasks that are running or
-prefetched are not in the count.
+yet, so running tasks are not in the count. Since 2026-12-28 a worker takes
+one message at a time (`worker_prefetch_multiplier=1`); before that it took
+up to 4 waiting ones off the list, so the same backlog now reads higher and
+can scale up sooner. The scaling steps below were recorded before the
+change and have not been re-run.
 
 **Scale-down and a running brief.** The HPA removes at most one pod per
 minute, after 5 minutes at a lower desired count. The pod gets SIGTERM,
 and Celery's warm shutdown finishes the running task before the pod
-exits. Tasks are acknowledged early, so this works only within the
-worker's grace period. That period is 120 s in the kind and oke-provided
+exits, if it fits in the worker's grace period. That period is 120 s in the kind and oke-provided
 overlays (30 s in base). 120 s covers the slowest hosted brief on record
 (33.1 s) plus a fresh pod's first-task import (up to 19.3 s); the
-reasoning is in the overlay comment. A brief longer than that is lost:
-the CPU SLM route, or a hung call. Shown by `make worker-shutdown-test` on
+reasoning is in the overlay comment. A brief longer than that (the CPU SLM
+route) is killed and, since 2026-12-28, retried later
+([reliability.md](reliability.md)); before that it was lost. Shown by `make worker-shutdown-test` on
 kind (step 5). Applied on OKE 2026-10-16 (step 5).
 
 **Spend.** More workers change when queued briefs are written, not how

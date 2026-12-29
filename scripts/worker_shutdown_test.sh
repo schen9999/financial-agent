@@ -17,6 +17,10 @@
 #   kubelet's SIGKILL ends it and the task never completes (state stays
 #   STARTED) — what happens to a brief longer than the grace.
 #
+# Written before late acknowledgement (2026-12-28) and not re-run since. Now
+# case A's second task should stay in the queue instead of being prefetched,
+# and case B's task should be redelivered after VISIBILITY_TIMEOUT_S.
+#
 # Cleans up the probe pod, ConfigMap, queue key and result records.
 set -uo pipefail
 
