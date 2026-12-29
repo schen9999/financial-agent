@@ -1,0 +1,30 @@
+kind, one node, real briefs, whole container killed. Code: before {"acks_late": false, "job_limit_s": null, "visibility_timeout_s": null}
+
+Trial 1: KO, Dec 28 23:38:25
+     1.4s  job submitted: da71ccd6-4db4-4603-b117-ca1483669593
+    11.4s  status: processing. Message in Redis: none
+    12.6s  SIGKILL sent to the worker's main process (pid 1654 on the node)
+    15.3s  Kubernetes restarted the container: exit code 137, reason Error
+    23.7s  new worker ready. Message in Redis: none
+   147.0s  LOST: no copy in Redis for 2 minutes with a worker running. Status still says "processing"
+
+Trial 2: PEP, Dec 28 23:40:53
+     0.4s  job submitted: f9edbf03-d3a0-4fe4-808a-3bb96c0c2878
+    10.1s  status: processing. Message in Redis: none
+    10.5s  SIGKILL sent to the worker's main process (pid 250976 on the node)
+    23.5s  Kubernetes restarted the container: exit code 137, reason Error
+    35.0s  new worker ready. Message in Redis: none
+   157.7s  LOST: no copy in Redis for 2 minutes with a worker running. Status still says "processing"
+
+Trial 3: MCD, Dec 28 23:43:31
+     0.4s  job submitted: d731c91f-3c72-48f7-b773-653ff4bb998e
+    10.2s  status: processing. Message in Redis: none
+    10.6s  SIGKILL sent to the worker's main process (pid 254333 on the node)
+    34.9s  Kubernetes restarted the container: exit code 137, reason Error
+    46.4s  new worker ready. Message in Redis: none
+   168.6s  LOST: no copy in Redis for 2 minutes with a worker running. Status still says "processing"
+
+SUMMARY (before): 3 kills counted, 3 lost, 0 recovered
+{"trial": 1, "ticker": "KO", "job": "da71ccd6-4db4-4603-b117-ca1483669593", "result": "lost", "seconds_after_kill": 134, "exit_code": 137, "attempts": 1}
+{"trial": 2, "ticker": "PEP", "job": "f9edbf03-d3a0-4fe4-808a-3bb96c0c2878", "result": "lost", "seconds_after_kill": 147, "exit_code": 137, "attempts": 1}
+{"trial": 3, "ticker": "MCD", "job": "d731c91f-3c72-48f7-b773-653ff4bb998e", "result": "lost", "seconds_after_kill": 158, "exit_code": 137, "attempts": 1}
