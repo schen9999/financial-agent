@@ -1,0 +1,10 @@
+mode,trial,seed,kill_after_s,final_status,completed,lost,message_in_redis,starts,finishes,overlapped,recovery_s,watched_s,job_id
+control,1,1,,complete,1,0,none,1,1,0,,4.1,7a1077ea-8a2c-4c73-ace1-ca9404053be0
+control,2,1,,complete,1,0,none,1,1,0,,4.0,389dae2f-c6a0-4ce7-ad2d-a5f861b2ae6b
+control,3,1,,complete,1,0,none,1,1,0,,4.1,c5ab3a3f-3604-4a29-b494-f5b020b3c691
+whole,1,1,1.49,processing,0,1,none,1,0,0,,150.1,c7aa5d5e-0a03-4080-b5ce-61bfbff6f70a
+whole,2,1,0.16,processing,0,1,none,1,0,0,,150.1,eefe42e4-7b35-4d15-8031-fd675db14781
+whole,3,1,2.59,processing,0,1,none,1,0,0,,150.1,50e8aef0-d111-4efa-ba0e-570ea157e373
+child,1,1,0.39,error,0,1,none,1,0,0,,1.1,12e9c42a-a141-44f4-a787-b089b06a35d5
+child,2,1,1.7,error,0,1,none,1,0,0,,1.1,d8f46f78-d0d2-497f-bbef-2b15c479491e
+child,3,1,1.36,error,0,1,none,1,0,0,,1.1,bf75f66b-85dd-4c13-8cdc-f5e7afd70efd

@@ -1,0 +1,15 @@
+Starting Redis, the API and a worker (the API imports torch, so allow up to a minute)...
+     0.0s  worker settings: task_acks_late=True, task_reject_on_worker_lost=True, broker_transport_options={'visibility_timeout': 30}, worker_prefetch_multiplier=1, worker_deduplicate_successful_tasks=True, task_time_limit=20
+     0.1s  job submitted: 5c474d44-1f73-4a1c-a578-dee1b54f4d15
+     0.9s  job is running in worker child pid 14171
+     2.9s  status endpoint says: processing
+     2.9s  SIGKILL sent to pid [14169, 14171] (worker parent and child)
+     2.9s  message in Redis: unacked
+     4.8s  new worker started, pid 14210, ready
+     4.8s  status endpoint says: processing
+    94.6s  stub brief start (pid 14232)
+    99.6s  stub brief finish (pid 14232)
+    99.7s  status endpoint says: complete
+
+After 96.8s: status=complete, message in Redis=none, brief started 2x, finished 1x
+RECOVERED: the job completed after the kill.
