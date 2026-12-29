@@ -260,8 +260,9 @@ human reading would find.
 **Judge v2** (numbers-of-record, "Judge v2 September calibration
 (2026-09-24)"). Five rules written from v1's failure modes and frozen
 before the sample existed; 50 claims drawn from the 40-ticker A/B runs
-with zero overlap with the dev set, labeled blind with no model
-consultation: kappa **0.580**; precision on UNSUPPORTED **9/15 =
+with zero overlap with the dev set, labeled without seeing the judge's
+verdicts but with label suggestions from a Claude chat model (corrected
+2026-12-28; it earlier said no model was consulted): kappa **0.580**; precision on UNSUPPORTED **9/15 =
 60.0%** (CI 35.7–80.2%); population-weighted recall on UNSUPPORTED
 **32.5%** on the baseline run (CI 16.0–52.4%). The sample was
 stratified by judge label, so recall is reweighted to the run's
